@@ -1,0 +1,77 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>心工匠 AI</title><meta name="description" content="从经典实验入门工程心理学。跟随两位学习伙伴，查阅教材、体验交互实验、练习考前复习题。"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="night.css"><link rel="stylesheet" href="answer-view.css"></head>
+<body><script>window.inStudy=location.hash==="#study"||window.forceStudy===true</script>
+<header><div class="brand"><svg width="49" height="44" viewBox="0 0 52 46" fill="none" aria-hidden="true"><circle cx="25" cy="23" r="16" fill="#b59cff"/><path d="M15 32c8 6 20 6 25-8-8 4-17 7-25 8" fill="#7461cf"/><ellipse cx="25" cy="24" rx="24" ry="6" transform="rotate(-26 25 24)" stroke="#ffdeaf" stroke-width="2"/><path d="M41 0l2 6 6 2-6 2-2 6-2-6-6-2 6-2" fill="#ffe2a9"/></svg>心工匠 AI</div>
+<div id="modes" class="line"><button data-mode="week">随堂学习</button><button data-mode="book">教材大纲</button><button data-mode="exam">考前复习</button></div>
+<div class="line" id="tools"><select id="level" aria-label="学习模式"><option value="major">专业课学习</option><option value="new">零基础入门</option></select><button id="voices">♫ 声音</button><button id="more">设置</button></div></header>
+<dialog id="prefs"><div class="line spread"><h2>学习设置</h2><button onclick="this.closest('dialog').close()">关闭</button></div>
+<p>专业课学习适合北京师范大学心理学本科生，按课件复习概念、实验和应用。初次接触工程心理学的同学，可以选择零基础入门，从一个生活情境开始。</p>
+<details><summary>项目与评估</summary><p><a style="color:inherit" href="README.html">项目说明</a>　<a style="color:inherit" href="docs/ratings.html">两轮评分</a>　<a style="color:inherit" href="docs/practice.html">参考答案</a></p></details><details id="proxyPanel"><summary>课程问答 · DeepSeek</summary>
+<p>网页通过注意实验室调用模型，无需个人密钥。检查时只发送固定的工作记忆问题和课程提示词，不带入当前对话。每次点击会发起一次 dev 请求，可能消耗一次项目额度并留下日志。</p>
+<button type="button" id="testProxy">检查连接</button><p id="proxyStatus" role="status" aria-live="polite"></p></details>
+<details><summary>隐私与数据</summary><p>发送提问后，课程服务器会记录问答与提示词版本。请勿填写姓名、学号等个人信息。清除练习进度不会删除课程日志。</p></details><div class="line"><button id="motion">减少动作</button><button id="clear">清除课堂进度</button><a href="eval.html" target="_blank" rel="noopener">测试台 ↗</a></div><small>测试台用于评估智能体，和个人考前复习分开。</small></dialog>
+<dialog id="sound"><div class="line spread"><h2>课堂声音</h2><button id="closeSound">关闭</button></div>
+<p>两位伙伴各有自己的音色。选好后，点下方按钮试听。</p><div class="line"><button id="vt">▷ 试听讲解</button><button id="vp">▷ 试听同桌</button><button id="vstop">停止</button></div>
+<label>语速　<input type="range" id="speed" min=".8" max="1.3" value="1" step=".05"> <output id="speedValue">1.00×</output></label>
+<h3>朗读方式</h3><select id="engine" aria-label="朗读方式"><option value="preset">课堂配音</option><option value="device">设备朗读</option></select><small id="explainVoice"></small><h3>即时问答的声音</h3><p>自动优选本机中文声音。手动选择在线音色时，朗读文字可能发给系统语音服务。</p>
+<select id="voiceSelect" aria-label="问答音色"></select><button id="liveTest">试听问答</button><small id="audioNote" role="status"></small></dialog>
+<main><aside><div class="line spread"><strong id="directory">课程目录</strong><small id="total"></small></div><progress max="10" value="0" id="progress"></progress><nav></nav></aside>
+<section class="lesson">
+<div class="line spread topmeta"><b id="wk"></b><div id="path"></div></div>
+<h1 id="title"></h1>
+<div id="teacher">
+<div id="stars" aria-hidden="true"></div>
+<svg id="hills" viewBox="0 0 720 220" preserveAspectRatio="none" aria-hidden="true">
+<path d="M0 172Q63 110 185 177T407 199T720 147V220H0" fill="#8270da" opacity=".17"/>
+<path d="M0 160Q140 240 305 193T501 204Q642 221 720 148V220H0" fill="#1a174b" opacity=".5"/>
+<path d="M0 202Q61 168 150 206T428 205T720 191V220H0" fill="#121333" opacity=".7"/>
+</svg>
+<button id="figure" title="戳戳我，打个招呼" aria-label="和课堂伙伴打招呼">
+<svg viewBox="0 0 264 236" aria-hidden="true">
+<defs>
+<linearGradient id="visor" x2=".25" y2="1"><stop stop-color="#0c0a24"/><stop offset=".62" stop-color="#21194a"/><stop offset="1" stop-color="#47367e"/></linearGradient>
+<linearGradient id="pearl" x2=".4" y2="1"><stop stop-color="#fff"/><stop offset=".58" stop-color="#f9f6ff"/><stop offset="1" stop-color="#b5acef"/></linearGradient>
+<linearGradient id="gold" x2=".3" y2="1"><stop stop-color="#fff2ba"/><stop offset="1" stop-color="#ffaf72"/></linearGradient>
+<radialGradient id="orb"><stop stop-color="#c7c3ff" stop-opacity=".55"/><stop offset="1" stop-color="#afa6ff" stop-opacity="0"/></radialGradient>
+</defs>
+<circle cx="140" cy="113" r="120" fill="url(#orb)"/>
+<g id="orbit" fill="none" stroke="#decfff" stroke-width=".9" opacity=".62" transform="rotate(-19 131 125)">
+<ellipse cx="131" cy="125" rx="125" ry="39"/><ellipse cx="131" cy="125" rx="120" ry="45" stroke-dasharray="2 5"/><circle cx="11" cy="115" r="4" fill="#ffe7aa"/><circle cx="233" cy="148" r="3" fill="#fff"/></g>
+<ellipse cx="129" cy="219" rx="43" ry="6" fill="#100d32" opacity=".44"/>
+<g id="stage" stroke="#312551" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<g id="tail"><path d="M150 183C201 214 231 169 216 150" stroke-width="17" fill="none"/><path d="M150 183C201 214 231 169 216 150" stroke="url(#pearl)" stroke-width="11" fill="none"/><path d="M215 139l4 9 10 2-8 7 1 10-9-6-10 5 3-11-7-7 11-1Z" fill="url(#gold)" stroke-width="2"/></g>
+<ellipse cx="108" cy="199" rx="15" ry="10" transform="rotate(24 108 199)" fill="url(#pearl)"/><ellipse cx="152" cy="199" rx="15" ry="10" transform="rotate(-24 152 199)" fill="url(#pearl)"/>
+<path d="M100 141Q75 183 104 198Q130 207 155 198Q185 183 161 141Z" fill="url(#pearl)"/>
+<path d="M95 154Q120 176 162 154L163 172Q128 188 94 170Z" fill="var(--hue)"/>
+<path d="M128 162l4 8 9 2-7 6 1 9-8-5-8 4 2-9-6-6 9-1Z" fill="url(#gold)" stroke-width="2"/>
+<g id="paw"><path d="M93 151Q69 150 69 178Q79 194 100 167" fill="url(#pearl)"/><path d="M75 169l11 6" stroke="var(--hue)" stroke-width="5"/></g>
+<g id="arm"><path d="M166 151Q191 150 191 178Q181 194 160 167" fill="url(#pearl)"/><path d="M174 175l11-6" stroke="var(--hue)" stroke-width="5"/></g>
+<g id="head">
+<path d="M47 92Q40 35 57 18Q68 10 104 48H157Q187 9 204 18Q220 36 213 91Z" fill="url(#pearl)"/>
+<path d="M56 61Q55 34 64 31L88 51 M171 50L197 30Q205 36 203 65" fill="#ffaabc" stroke="none"/>
+<path d="M33 97Q31 61 57 63L63 129Q24 142 33 97M228 97Q230 61 204 63L198 129Q237 142 228 97" fill="var(--band)"/>
+<path d="M43 99Q42 39 104 38Q129 34 157 38Q220 39 216 100Q216 162 129 161Q43 162 43 99" fill="url(#pearl)"/>
+<path d="M54 102Q53 66 99 65H161Q206 66 205 103Q205 148 130 148Q54 148 54 102" fill="url(#visor)" stroke-width="2"/>
+<path d="M68 87Q74 76 93 75" fill="none" stroke="#d8cbff" stroke-width="4" opacity=".42"/>
+<circle cx="130" cy="55" r="15" fill="url(#gold)" stroke-width="2.6"/><path transform="translate(40 12)" id="emblem" d="" fill="none" stroke-width="2.1"/>
+<g id="gaze">
+<g id="eyes" fill="#fff" stroke="none"><rect x="88" y="87" width="16" height="27" rx="8"/><rect x="156" y="87" width="16" height="27" rx="8"/><path d="M94 109h4m64 0h4" stroke="#84e7ff" stroke-width="4"/></g>
+<path id="joy" d="M83 103q12-21 24 0m45 0q12-21 24 0" fill="none" stroke="#fff" stroke-width="6"/>
+<path id="glasses" d="M75 101a21 21 0 1 0 42 0a21 21 0 1 0-42 0M117 100q13-9 26 0M143 101a21 21 0 1 0 42 0a21 21 0 1 0-42 0" stroke="#ffe4a0" stroke-width="3" fill="none"/>
+<path d="M79 120h12M169 120h12" stroke="#fe9dbf" stroke-width="6"/>
+<path id="mouth" d="M120 116 Q130 123 140 116 Q130 139 120 116" stroke="white" stroke-width="2.6" fill="#ffa3bb"/>
+</g></g>
+<g id="hand"><path d="M166 154Q191 167 193 131L213 131Q215 186 172 176" fill="url(#pearl)"/><path d="M192 144C178 130 180 117 191 124C184 106 198 103 201 118C206 100 217 107 212 122C227 113 225 136 210 144Z" fill="url(#pearl)"/><ellipse cx="203" cy="132" rx="6" ry="5" fill="#ff99ac" stroke="none"/></g>
+</g></svg></button>
+<div class="words"><strong id="name"></strong><div id="speech"></div><button id="read">▷ 朗读讲解</button><small id="voiceState" role="status"></small></div>
+</div>
+<div id="steps"></div><div id="board"></div>
+<div id="note"></div>
+<div id="actions" class="line spread"><button id="back">← 上一步</button><button class="blue" id="next">继续 →</button></div>
+<details id="cit"><summary>PPT 与参考文献</summary><div id="sources"></div></details>
+</section>
+<section id="chat"><div class="line spread"><strong>随堂问答</strong><button type="button" id="safety">隐私说明</button><button id="reset">新对话</button></div>
+<div id="log" role="log" aria-live="polite"></div><div id="suggest"></div>
+<form><textarea aria-label="随堂提问" rows="3" maxlength="8000" placeholder="随时插话，也可以写下你的理解……"></textarea><div class="line spread"><small id="status"></small><button id="send" class="blue">发送 ↑</button></div></form>
+</section></main><div id="exam" hidden></div>
+<dialog id="dialog"><h2>清除本机进度？</h2><p>已完成的练习和阅读位置将被清除。课程服务器上的日志不会删除。</p><div class="line"><button id="cancel">取消</button><button id="yes" class="blue">清除</button></div></dialog>
+<script src="config.js"></script><script src="vendor/minisearch.js"></script><script src="vendor/openmaic.js"></script><script src="course.js"></script><script src="book.js"></script><script src="kits.js"></script><script src="labdata.js"></script><script src="sources.js"></script><script src="plain.js"></script><script src="texts.js"></script><script src="agent.js"></script><script src="answer-view.js"></script><script src="chat.js"></script><script src="tracks.js"></script><script src="voice.js"></script><script src="pictures.js"></script><script src="lesson.js"></script><script src="try.js"></script><script src="ui.js"></script><script src="questions.js"></script><script src="review.js"></script><script src="touch.js"></script><script src="usability.js"></script><script src="participant.js"></script></body></html>
